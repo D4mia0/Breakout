@@ -1,14 +1,14 @@
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
-// Bolinha
+//bola
 let bolaX = canvas.width / 2 - 10;
 let bolaY = canvas.height - 80;
 let velocidadeX = 4;
 let velocidadeY = -4;
 let tamanhoBola = 16;
 
-// Barra
+//barra
 let barraX = canvas.width / 2 - 50;
 let barraY = canvas.height - 40;
 let barraLargura = 100;
@@ -17,7 +17,7 @@ let velocidadeBarra = 8;
 let esquerda = false;
 let direita = false;
 
-// Tijolos
+//tijolos
 const linhas = 6;
 const colunas = 10;
 const tijoloLargura = 70;
@@ -52,7 +52,7 @@ function criarTijolos() {
 
 criarTijolos();
 
-// Controles
+//comandos
 document.addEventListener("keydown", (e) => {
     if (e.key === "ArrowLeft") esquerda = true;
     if (e.key === "ArrowRight") direita = true;
@@ -66,14 +66,14 @@ document.addEventListener("keyup", (e) => {
     if (e.key === "ArrowRight") direita = false;
 });
 
-// Mouse (opcional – move a barra)
-canvas.addEventListener("mousemove", (e) => {
-    const rect = canvas.getBoundingClientRect();
-    const mouseX = e.clientX - rect.left;
-    barraX = mouseX - barraLargura / 2;
-    if (barraX < 0) barraX = 0;
-    if (barraX + barraLargura > canvas.width) barraX = canvas.width - barraLargura;
-});
+//Mouse- opcional
+// canvas.addEventListener("mousemove", (e) => {
+//     const rect = canvas.getBoundingClientRect();
+//     const mouseX = e.clientX - rect.left;
+//     barraX = mouseX - barraLargura / 2;
+//     if (barraX < 0) barraX = 0;
+//     if (barraX + barraLargura > canvas.width) barraX = canvas.width - barraLargura;
+// });
 
 function colisaoTijolo(bola, tijolo) {
     return (
@@ -102,15 +102,13 @@ function reiniciar() {
 function atualizar() {
     if (!jogoAtivo) return;
 
-    // Movimento da bola
     bolaX += velocidadeX;
     bolaY += velocidadeY;
 
-    // Movimento da barra
     if (esquerda && barraX > 0) barraX -= velocidadeBarra;
     if (direita && barraX + barraLargura < canvas.width) barraX += velocidadeBarra;
 
-    // Paredes laterais e topo
+    //margem
     if (bolaX <= 0 || bolaX + tamanhoBola >= canvas.width) {
         velocidadeX = -velocidadeX;
         bolaX = Math.max(0, Math.min(bolaX, canvas.width - tamanhoBola));
@@ -120,7 +118,7 @@ function atualizar() {
         bolaY = 0;
     }
 
-    // Colisão com a barra
+    //colisão com a barra
     if (
         bolaX < barraX + barraLargura &&
         bolaX + tamanhoBola > barraX &&
@@ -128,21 +126,20 @@ function atualizar() {
         bolaY < barraY + barraAltura &&
         velocidadeY > 0
     ) {
-        // Ângulo baseado na posição de impacto
+        //angulo baseado na posição de impacto
         const hitPos = (bolaX + tamanhoBola / 2 - (barraX + barraLargura / 2)) / (barraLargura / 2);
         velocidadeX = hitPos * 5;
         velocidadeY = -Math.abs(velocidadeY);
         bolaY = barraY - tamanhoBola;
     }
 
-    // Colisão com tijolos
     for (let t of tijolos) {
         if (t.vivo && colisaoTijolo({ x: bolaX, y: bolaY }, t)) {
             t.vivo = false;
             pontuacao += 10;
             document.getElementById("score").textContent = pontuacao;
 
-            // Decide o eixo de reflexo
+            //decide o eixo de reflexo
             const overlapX = Math.min(bolaX + tamanhoBola - t.x, t.x + t.largura - bolaX);
             const overlapY = Math.min(bolaY + tamanhoBola - t.y, t.y + t.altura - bolaY);
 
@@ -152,14 +149,12 @@ function atualizar() {
                 velocidadeY = -velocidadeY;
             }
 
-            // Aumenta um pouco a velocidade
             if (Math.abs(velocidadeX) < 8) velocidadeX *= 1.03;
             if (Math.abs(velocidadeY) < 8) velocidadeY *= 1.03;
             break;
         }
     }
 
-    // Caiu
     if (bolaY > canvas.height) {
         vidas--;
         document.getElementById("lives").textContent = vidas;
@@ -174,7 +169,6 @@ function atualizar() {
         }
     }
 
-    // Vitória
     if (tijolos.every(t => !t.vivo)) {
         venceu = true;
         jogoAtivo = false;
@@ -184,31 +178,25 @@ function atualizar() {
 function desenhar() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // Tijolos
     for (let t of tijolos) {
         if (t.vivo) {
             ctx.fillStyle = t.cor;
             ctx.fillRect(t.x, t.y, t.largura, t.altura);
-            // Borda sutil
             ctx.strokeStyle = "rgba(0,0,0,0.3)";
             ctx.strokeRect(t.x, t.y, t.largura, t.altura);
         }
     }
 
-    // Bolinha
     ctx.fillStyle = "#fff";
     ctx.beginPath();
     ctx.arc(bolaX + tamanhoBola / 2, bolaY + tamanhoBola / 2, tamanhoBola / 2, 0, Math.PI * 2);
     ctx.fill();
 
-    // Barra
     ctx.fillStyle = "#3498db";
     ctx.fillRect(barraX, barraY, barraLargura, barraAltura);
-    // Detalhe na barra
     ctx.fillStyle = "#2980b9";
     ctx.fillRect(barraX, barraY, barraLargura, 4);
-
-    // Telas de fim
+    
     if (!jogoAtivo) {
         ctx.fillStyle = "rgba(0,0,0,0.7)";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -233,5 +221,4 @@ function loopJogo() {
     requestAnimationFrame(loopJogo);
 }
 
-// Inicia
 loopJogo();
